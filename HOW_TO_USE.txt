@@ -55,6 +55,9 @@ SETUP (einmalig)
 
 COMMANDS
 --------
+Beim Tippen von "/" zeigt Telegram die Befehlsliste als Menü (wird beim
+Start des Bots für den erlaubten Chat registriert, Liste: COMMAND_MENU in bot.py).
+
 /start
   Kurzerklärung, was der Bot kann.
 

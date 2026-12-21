@@ -10,9 +10,10 @@ Datenquellen:
 - NHTSA API: US-Rückrufe + Kundenbeschwerden (kostenlos)
 - Claude Web Search: TSBs, Foren, herstellerspezifische Codes
 
-Commands:
+Commands (als Menü im Chat registriert, siehe COMMAND_MENU):
   /start  — Erklärung
   /reset  — Konversation zurücksetzen (neues Fahrzeug)
+  /history, /suche, /anleitung, /fahrzeug — siehe HOW_TO_USE.txt
 """
 
 import base64
@@ -24,7 +25,7 @@ from datetime import datetime
 from pathlib import Path
 
 import anthropic
-from telegram import Update
+from telegram import BotCommand, BotCommandScopeChat, Update
 from telegram.constants import ChatAction
 from telegram.ext import (
     Application, CommandHandler, ContextTypes, MessageHandler, filters,
@@ -267,6 +268,23 @@ def is_allowed(update: Update) -> bool:
         return True
     return update.effective_chat.id == ALLOWED_CHAT
 
+# ── Befehlsmenü (Vorschläge beim Tippen von "/") ──────────────────────────────
+
+COMMAND_MENU = [
+    BotCommand("fahrzeug", "Modell-/Motorinfos: /fahrzeug <VIN oder HSN TSN>"),
+    BotCommand("anleitung", "Reparaturanleitung: /anleitung [Fahrzeug Code]"),
+    BotCommand("suche", "Gespeicherte Diagnosen suchen: /suche <Begriff>"),
+    BotCommand("history", "Letzte 5 Diagnosen anzeigen"),
+    BotCommand("reset", "Neues Fahrzeug (speichert die aktuelle Diagnose)"),
+    BotCommand("start", "Hilfe anzeigen"),
+]
+
+
+async def register_command_menu(app: Application) -> None:
+    """Zeigt die Befehle nur im erlaubten Chat an; ohne ALLOWED_CHAT (offen) für alle."""
+    scope = BotCommandScopeChat(chat_id=ALLOWED_CHAT) if ALLOWED_CHAT else None
+    await app.bot.set_my_commands(COMMAND_MENU, scope=scope)
+
 # ── Handler ───────────────────────────────────────────────────────────────────
 
 async def cmd_start(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
@@ -459,7 +477,7 @@ def main() -> None:
     if not ANTHROPIC_KEY:
         raise RuntimeError("ANTHROPIC_API_KEY nicht gesetzt")
 
-    app = Application.builder().token(BOT_TOKEN).build()
+    app = Application.builder().token(BOT_TOKEN).post_init(register_command_menu).build()
     app.add_handler(CommandHandler("start",   cmd_start))
     app.add_handler(CommandHandler("reset",   cmd_reset))
     app.add_handler(CommandHandler("history", cmd_history))
