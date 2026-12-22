@@ -20,7 +20,7 @@ offen für alle, falls nicht gesetzt).
   technische Eckdaten, Stärken/Schwächen, Rückrufe, bekannte Probleme).
 
 **Verarbeitung — Tool-Loop:** Jede Anfrage geht mit `system_prompt.txt` (KFZ-Diagnose-Experte, feste
-Report-Templates pro Anfrageart) an `claude.messages.create` (`claude-sonnet-5`, bis zu 15 Tool-Runden).
+Report-Templates pro Anfrageart) an `claude.messages.create` (`claude-sonnet-5-6`, bis zu 15 Tool-Runden).
 Claude hat Zugriff auf fünf Tools:
 - `lookup_dtc` — lokale SAE-Standard-DTC-Datenbank (`dtc_codes.json`, offline, keine API).
 - `nhtsa_recalls` / `nhtsa_complaints` — NHTSA API (USA): Rückrufe bzw. Kundenbeschwerden je Fahrzeug.
@@ -41,7 +41,7 @@ Inhalt nach den Templates aus `system_prompt.txt`.
 
 **Speicherung:** Konversations-History liegt nur **in-memory** pro Chat (`_history: dict[chat_id, list]`,
 auf die letzten 20 Nachrichten getrimmt) — geht bei Neustart verloren. Abgeschlossene Diagnosen (bei
-`/reset`, per `claude-haiku-4-5` strukturiert aus dem Gespräch extrahiert) sowie einzelne `/anleitung`-
+`/reset`, per `claude-haiku-5-5` strukturiert aus dem Gespräch extrahiert) sowie einzelne `/anleitung`-
 und `/fahrzeug`-Anfragen werden dauerhaft in `data/diagnoses.json` gespeichert (`database.py`).
 
 ## Datenfluss-Diagramm
@@ -60,7 +60,7 @@ flowchart TD
     Router --> History
     History --> Loop
 
-    Loop -->|"Claude sonnet-5"| Claude["Anthropic Claude<br/>+ system_prompt.txt Templates"]
+    Loop -->|"Claude sonnet-5-6"| Claude["Anthropic Claude<br/>+ system_prompt.txt Templates"]
 
     Claude -->|tool: lookup_dtc| DTCLocal["dtc_codes.json<br/>(lokale SAE-DB)"]
     Claude -->|tool: nhtsa_recalls / nhtsa_complaints| NHTSA["NHTSA API (USA)<br/>Rückrufe + Beschwerden"]
@@ -81,7 +81,7 @@ flowchart TD
     Header --> Router
     Router -->|Antwort| User
 
-    Router -->|"/reset"| Extract["claude-haiku-4-5<br/>save_session() — Felder extrahieren"]
+    Router -->|"/reset"| Extract["claude-haiku-5-5<br/>save_session() — Felder extrahieren"]
     Router -->|"/anleitung, /fahrzeug"| LogInt["log_interaction()<br/>sofort speichern"]
     Extract --> DB["data/diagnoses.json"]
     LogInt --> DB

@@ -151,9 +151,9 @@ def get_diagnosis(chat_id: int, user_content) -> str:
 
     for _ in range(15):  # max 15 Tool-Runden
         resp = claude.messages.create(
-            model="claude-sonnet-5-5",
-            max_tokens=2048,
-            thinking={"type": "between_tools"},   # wie bisher ohne Thinking — Sonnet 5.5 lehnt "disabled" mit HTTP 400 ab
+            model="claude-sonnet-5-6",
+            max_tokens=4096,                       # Denken zaehlt mit
+            thinking={"type": "adaptive"},         # automatisch, keine feste Effort-Stufe
             system=SYSTEM_PROMPT,
             tools=TOOLS,
             messages=messages,
