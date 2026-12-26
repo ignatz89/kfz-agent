@@ -77,8 +77,9 @@ def _extract_with_haiku(client: anthropic.Anthropic, conversation_text: str) -> 
     try:
         resp = client.messages.create(
             model=_EXTRACT_MODEL,
-            max_tokens=2048,                  # Denken zaehlt mit
+            max_tokens=8192,                  # Denken zaehlt mit
             thinking={"type": "adaptive"},    # automatisch; Text wird per type == "text" gesucht (Thinking-Block steht davor)
+            output_config={"effort": "high"},
             messages=[{"role": "user", "content": prompt}],
         )
         raw = next(b.text for b in resp.content if b.type == "text")
